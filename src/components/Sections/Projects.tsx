@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { ExternalLink, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ExternalLink, ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react';
 import { portfolioData } from '../../data/portfolio';
+import Lightbox from '../UI/Lightbox';
 
 const Projects: React.FC = () => {
     const [imageIndexes, setImageIndexes] = useState<{ [key: number]: number }>({});
     const [expanded, setExpanded] = useState<{ [key: number]: boolean }>({});
+    const [openProject, setOpenProject] = useState<number | null>(null);
+    const opened = openProject === null ? null : portfolioData.projects[openProject];
 
     const nextImage = (projectIndex: number, galleryLength: number) => {
         setImageIndexes((prev) => ({
@@ -41,14 +44,23 @@ const Projects: React.FC = () => {
                             {/* Image Gallery */}
                             {project.gallery && project.gallery.length > 0 && (
                                 <div className="relative aspect-video overflow-hidden border-b border-cyan-500/20">
-                                    <motion.img
-                                        key={imageIndexes[i] || 0}
-                                        initial={{ opacity: 0, scale: 1.1 }}
-                                        animate={{ opacity: 1, scale: 1 }}
-                                        src={project.gallery[imageIndexes[i] || 0]}
-                                        alt={project.title}
-                                        className="w-full h-full object-cover grayscale-[0.5] group-hover:grayscale-0 transition-all duration-500"
-                                    />
+                                    <button
+                                        onClick={() => setOpenProject(i)}
+                                        aria-label={`View ${project.title} images full screen`}
+                                        className="block w-full h-full cursor-zoom-in"
+                                    >
+                                        <motion.img
+                                            key={imageIndexes[i] || 0}
+                                            initial={{ opacity: 0, scale: 1.1 }}
+                                            animate={{ opacity: 1, scale: 1 }}
+                                            src={project.gallery[imageIndexes[i] || 0]}
+                                            alt={project.title}
+                                            className="w-full h-full object-cover grayscale-[0.5] group-hover:grayscale-0 transition-all duration-500"
+                                        />
+                                        <span className="absolute top-2 right-2 p-1.5 bg-black/60 border border-cyan-500/30 text-cyan-400 rounded z-10">
+                                            <Maximize2 size={14} />
+                                        </span>
+                                    </button>
 
                                     {/* Gallery Controls */}
                                     {project.gallery.length > 1 && (
@@ -116,6 +128,16 @@ const Projects: React.FC = () => {
                     ))}
                 </div>
             </div>
+
+            {openProject !== null && opened?.gallery && (
+                <Lightbox
+                    images={opened.gallery}
+                    index={imageIndexes[openProject] || 0}
+                    title={opened.title}
+                    onChange={(index) => setImageIndexes((prev) => ({ ...prev, [openProject]: index }))}
+                    onClose={() => setOpenProject(null)}
+                />
+            )}
         </section>
     );
 };
