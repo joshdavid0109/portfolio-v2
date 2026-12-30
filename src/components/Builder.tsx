@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { businesses, FeatureId, features, Idea, ideaEmail, palettes } from '../data/builder';
 import { profile, projectName } from '../data/portfolio';
 import MiniSite from './MiniSite';
@@ -11,10 +11,20 @@ interface Props {
 
 const Builder: React.FC<Props> = ({ idea, onChange, onOpenProject }) => {
     const [copied, setCopied] = useState(false);
+    const [fontLoads, setFontLoads] = useState(0);
     const business = businesses.find((b) => b.id === idea.business)!;
     const email = ideaEmail(idea);
     const toggle = (id: FeatureId) =>
         onChange({ ...idea, features: idea.features.includes(id) ? idea.features.filter((f) => f !== id) : [...idea.features, id] });
+
+    // Safari keeps the width it measured with the fallback font, which cut off the end of the
+    // name. A new key makes it measure again once the real typeface has loaded.
+    useEffect(() => {
+        const measureAgain = () => setFontLoads((n) => n + 1);
+        document.fonts?.ready.then(measureAgain);
+        document.fonts?.addEventListener?.('loadingdone', measureAgain);
+        return () => document.fonts?.removeEventListener?.('loadingdone', measureAgain);
+    }, []);
 
     const copy = async () => {
         try {
@@ -30,7 +40,8 @@ const Builder: React.FC<Props> = ({ idea, onChange, onOpenProject }) => {
         <section className="hero wrap" id="top">
             <h1 className="headline" style={{ '--length': Math.max(idea.name.length, 13) } as React.CSSProperties}>
                 Let&rsquo;s build{' '}
-                <span className={`name-field ${idea.name ? '' : 'empty'}`} data-value={idea.name || 'your business'}>
+                <span className={`name-field ${idea.name ? '' : 'empty'}`}>
+                    <span key={fontLoads} className="name-width" aria-hidden="true">{idea.name || 'your business'}</span>
                     <input
                         id="business-name"
                         aria-label="Your business name"
