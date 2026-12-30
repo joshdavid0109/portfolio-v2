@@ -1,16 +1,29 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { MessageSquare, X, Send, Bot, User, AlertCircle, Cpu } from 'lucide-react';
+import { MessageSquare, X, Send, Bot, User, Cpu } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { portfolioData } from '../../data/portfolio';
-import { HfInference } from "@huggingface/inference";
 
 interface Message {
     id: string;
     role: 'bot' | 'user';
     content: string;
     timestamp: Date;
-    isError?: boolean;
 }
+
+const MAX_MESSAGE_CHARS = 500;
+
+/** The model's markdown as HTML. Escaped first, so a reply can never add its own tags or scripts. */
+const toHtml = (text: string): string =>
+    text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/\[([^\]]+)\]\(((?:https?:\/\/|mailto:)[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noreferrer" class="text-cyan-400 hover:underline font-bold">$1</a>')
+        .replace(/\*\*(.+?)\*\*/g, '<strong class="text-purple-300 font-bold">$1</strong>')
+        .replace(/^[*-] /gm, '• ')
+        .replace(/\*([^*\n]+)\*/g, '<em class="text-purple-300">$1</em>')
+        .replace(/\n/g, '<br />');
 
 const Chatbot: React.FC = () => {
     const [isOpen, setIsOpen] = useState(false);
@@ -18,7 +31,7 @@ const Chatbot: React.FC = () => {
         {
             id: '1',
             role: 'bot',
-            content: `Hello! I'm Josh's Open-Source AI Agent. I'm connected to his professional database via Hugging Face and can answer questions about his experience, projects, and tech skills!`,
+            content: `Hello! I'm Josh's AI assistant, running on an open-source model through Ollama. Ask me about his experience, projects, or tech skills!`,
             timestamp: new Date(),
         },
     ]);
@@ -26,40 +39,19 @@ const Chatbot: React.FC = () => {
     const [isTyping, setIsTyping] = useState(false);
     const scrollRef = useRef<HTMLDivElement>(null);
 
-    // Get Token from environment
-    const HF_TOKEN = process.env.REACT_APP_HUGGINGFACE_TOKEN;
-
     useEffect(() => {
         if (scrollRef.current) {
             scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
         }
     }, [messages, isTyping]);
 
-    // System Prompt for grounding
-    const getSystemContext = () => `
-        You are a helpful, professional AI Assistant for Joshua Daniel David's portfolio.
-        Josh's Profile Data:
-        - Name: ${portfolioData.name}
-        - Title: ${portfolioData.title}
-        - Bio: ${portfolioData.bio}
-        - Experience: ${JSON.stringify(portfolioData.experience)}
-        - Projects: ${JSON.stringify(portfolioData.projects)}
-        - Skills: ${JSON.stringify(portfolioData.skills)}
-        - Background: Magna Cum Laude, Associate Software Engineer at CRM Online Australia, former AI Automation Business Analyst at Pop AI Technologies.
-        
-        Instructions:
-        1. Answer ONLY based on the profile above.
-        2. Keep responses brief, technical, and professional.
-        3. If you don't know something, say you don't have that data but can answer about his projects or skills.
-        4. Refer to him as Josh.
-    `;
-
+    // Built-in answers for when the AI model can't be reached
     const generateHeuristicResponse = (query: string): string => {
         const q = query.toLowerCase();
         if (q.includes('skill') || q.includes('tech')) return `Josh is an expert in ${portfolioData.skills[0].skills.slice(0, 3).join(', ')} and AI tools like LLMs and NLP.`;
         if (q.includes('experience')) return `Josh is an Associate Software Engineer at CRM Online Australia. He also built an AI case management platform for Veteran Nexus and was an AI Automation Business Analyst at Pop AI Technologies.`;
         if (q.includes('project')) return `He has developed several missions including Veteran Nexus, D'Xplorer Travel & Tours and Astoria Prime.`;
-        return `I'm currently in 'Heuristic Mode' because no Hugging Face token was found. Please ask about "skills", "experience", or "projects"!`;
+        return `I can't reach my AI model right now, but I can still tell you about Josh's "skills", "experience", or "projects".`;
     }
 
     const handleSend = async () => {
@@ -76,61 +68,34 @@ const Chatbot: React.FC = () => {
         setInput('');
         setIsTyping(true);
 
+        // The greeting is ours, so it isn't sent; the rest gives the model the conversation so far.
+        const history = [...messages.slice(1), userMsg]
+            .slice(-6)
+            .map((m) => ({ role: m.role === 'bot' ? 'assistant' : 'user', content: m.content }));
+
+        let reply = '';
         try {
-            const cleanToken = HF_TOKEN?.replace(/['"]+/g, '').trim();
-
-            if (!cleanToken || cleanToken === 'your_hf_token_here') {
-                setTimeout(() => {
-                    const botMsg: Message = {
-                        id: (Date.now() + 1).toString(),
-                        role: 'bot',
-                        content: generateHeuristicResponse(userMsg.content),
-                        timestamp: new Date(),
-                    };
-                    setMessages(prev => [...prev, botMsg]);
-                    setIsTyping(false);
-                }, 1000);
-                return;
-            }
-
-            // Using Hugging Face Inference
-            const hf = new HfInference(cleanToken);
-
-            // Using Chat Completion (more modern and reliable provider routing)
-            // Using Zephyr which is fully open and doesn't require gated access
-            const response = await hf.chatCompletion({
-                model: 'Qwen/Qwen2.5-72B-Instruct',
-                messages: [
-                    { role: 'system', content: getSystemContext() },
-                    { role: 'user', content: userMsg.content }
-                ],
-                max_tokens: 300,
-                temperature: 0.7,
+            const response = await fetch('/api/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ messages: history }),
             });
-
-            const botContent = response.choices[0]?.message?.content || "No response received.";
-
-            const botMsg: Message = {
-                id: (Date.now() + 1).toString(),
-                role: 'bot',
-                content: botContent.trim(),
-                timestamp: new Date(),
-            };
-            setMessages(prev => [...prev, botMsg]);
-
-        } catch (error: any) {
-            console.error("HF Link Error:", error);
-            const errorMsg: Message = {
-                id: (Date.now() + 1).toString(),
-                role: 'bot',
-                content: `AI Core Link Failure: ${error.message?.substring(0, 100) || 'Unknown Error'}. Please verify your Hugging Face token.`,
-                timestamp: new Date(),
-                isError: true
-            };
-            setMessages(prev => [...prev, errorMsg]);
-        } finally {
-            setIsTyping(false);
+            if (response.status === 429) {
+                reply = "That's a lot of questions at once! Please wait a minute and ask again.";
+            } else if (response.ok) {
+                reply = (await response.json()).reply;
+            }
+        } catch {
+            // Offline or no API: fall back to the built-in answers below.
         }
+
+        setMessages(prev => [...prev, {
+            id: (Date.now() + 1).toString(),
+            role: 'bot',
+            content: reply || generateHeuristicResponse(userMsg.content),
+            timestamp: new Date(),
+        }]);
+        setIsTyping(false);
     };
 
     return (
@@ -176,19 +141,10 @@ const Chatbot: React.FC = () => {
                                         </div>
                                         <div className={`p-3 text-[11px] leading-relaxed relative clip-corner-sm ${msg.role === 'user'
                                             ? 'bg-cyan-900/20 border border-cyan-500/30 text-cyan-100'
-                                            : msg.isError
-                                                ? 'bg-red-900/20 border border-red-500/30 text-red-100'
-                                                : 'bg-purple-900/20 border border-purple-500/30 text-purple-100'
+                                            : 'bg-purple-900/20 border border-purple-500/30 text-purple-100'
                                             }`}>
-                                            {msg.isError && <AlertCircle size={10} className="inline mr-1 text-red-400 mb-0.5" />}
-                                            {msg.role === 'bot' && !msg.isError ? (
-                                                <span dangerouslySetInnerHTML={{
-                                                    __html: msg.content
-                                                        .replace(/\*\*(.*?)\*\*/g, '<strong class="text-purple-300 font-bold">$1</strong>')
-                                                        .replace(/\*(.*?)\*/g, '<em class="text-purple-300">$1</em>')
-                                                        .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noreferrer" class="text-cyan-400 hover:underline font-bold">$1</a>')
-                                                        .replace(/\n/g, '<br />')
-                                                }} />
+                                            {msg.role === 'bot' ? (
+                                                <span dangerouslySetInnerHTML={{ __html: toHtml(msg.content) }} />
                                             ) : (
                                                 msg.content
                                             )}
@@ -222,6 +178,7 @@ const Chatbot: React.FC = () => {
                                     type="text"
                                     value={input}
                                     onChange={(e) => setInput(e.target.value)}
+                                    maxLength={MAX_MESSAGE_CHARS}
                                     disabled={isTyping}
                                     placeholder={isTyping ? "NEURAL ENGINE PROCESSING..." : "SYNC QUERY..."}
                                     className="flex-1 bg-black border border-purple-500/30 p-2.5 text-[10px] text-purple-100 placeholder:text-purple-900 uppercase tracking-widest focus:outline-none focus:border-purple-400 transition-colors disabled:opacity-50"

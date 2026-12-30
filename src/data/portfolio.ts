@@ -34,8 +34,10 @@ import vn12 from "../assets/vn/12-report.png";
 import vn13 from "../assets/vn/13-users.png";
 import vn14 from "../assets/vn/14-activity.png";
 import vn15 from "../assets/vn/15-signin.png";
+import profile from "./profile.json";
 
 export interface Project {
+    id: string;
     title: string;
     desc: string;
     tech: string;
@@ -54,184 +56,23 @@ export interface SkillGroup {
     skills: string[];
 }
 
+/** Images for each project in profile.json, by project id. */
+const galleries: Record<string, string[]> = {
+    "veteran-nexus": [vn1, vn2, vn3, vn4, vn5, vn6, vn7, vn8, vn9, vn10, vn11, vn12, vn13, vn14, vn15],
+    "dxplorer": [dx1, dx2, dx3, m1],
+    "astoria-prime": [ap2, ap5, ap3, ap4, ap1],
+    "loan-management": [lm1, lm2, lm3, lm4, lm5, m4],
+    "blue-phoenix": [m2, m3, bpxw],
+    "roberta-sdg": [st1, st2, st3],
+};
+
+/**
+ * The text lives in profile.json, which the chatbot (api/chat.js) reads too, so the site and
+ * the chatbot always say the same thing. Edit it there.
+ */
 export const portfolioData = {
-    name: "Joshua Daniel David",
-    title: "Full Stack Web and App Developer | Former AI Business Analyst | Computer Science Graduate",
-    bio: "Full-Stack Developer and AI Automation Business Analyst who turns manual workflows into production-ready AI applications, from requirements analysis to deployment, using Next.js, NestJS, TypeScript, PostgreSQL, the OpenAI API, Docker, and AWS.",
-    contact: {
-        email: "joshdan.david@gmail.com",
-        phone: "+63 960 836 0277",
-        location: "Baguio City, Philippines",
-        linkedin: "https://www.linkedin.com/in/josh-daniel-david",
-        github: "https://github.com/joshdavid0109",
-        resume: "/Joshua-Daniel-David-Resume.pdf"
-    },
-    experience: [
-        {
-            role: "Associate Software Engineer",
-            company: "CRM Online Australia Pty Ltd",
-            period: "April 2026 - Present",
-            type: "FULL-TIME, REMOTE",
-            details: [
-                "Maintain and enhance a CRM web application built with PHP, Laravel, and PostgreSQL, delivering new features, bug fixes, and ongoing support",
-                "Develop the companion mobile app in Flutter, giving users access to CRM features on their phones",
-                "Implement search using Elasticsearch, helping users find records quickly across the system",
-                "Write and optimize PostgreSQL queries to keep data accurate and pages responsive",
-                "Collaborate with QA engineers to reproduce, fix, and verify reported issues before release",
-                "Track and prioritize tasks, bugs, and progress in Jira"
-            ]
-        },
-        {
-            role: "Full Stack Software Engineer",
-            company: "Veteran Nexus (US client)",
-            period: "November 2026 - December 2026",
-            type: "FREELANCE, REMOTE",
-            details: [
-                "Built and deployed an AI-powered case management PWA with Next.js, NestJS, TypeScript, PostgreSQL, and the OpenAI API, turning questionnaire answers and uploaded records into source-cited statement drafts",
-                "Implemented real-time AI streaming, PDF data extraction with SSN redaction, role-based access with MFA and Google sign-in, audit logging, and DOCX export",
-                "Containerized with Docker and deployed on AWS (EC2, RDS, S3, SES) with a GitHub Actions and CodePipeline CI/CD workflow"
-            ]
-        },
-        {
-            role: "AI Automation Business Analyst",
-            company: "Pop AI Technologies",
-            period: "October 2025 - March 2026",
-            type: "CONTRACT",
-            details: [
-                "Analyze and map business processes to identify areas for AI and automation integration",
-                "Translate business needs into AI solution requirements and workflows using n8n and Python",
-                "Create and test automation prototypes to ensure technical feasibility and business value",
-                "Lead the dev team to design and validate AI-driven process improvements",
-                "Evaluate performance of AI systems and ensure continuous optimization",
-                "Communicate insights and recommendations to stakeholders for data-informed decisions"
-            ]
-        }
-    ],
-    education: [
-        {
-            degree: "Bachelor of Science in Computer Science",
-            school: "Saint Louis University",
-            period: "August 2021 - June 2025",
-            honor: "MAGNA CUM LAUDE",
-            details: "Graduated with Magna Cum Laude honors. Presented research at national and international conferences including Philippine Computing Science Congress and IEEE ISCI2025."
-        },
-        {
-            degree: "Science, Technology, Engineering, and Mathematics",
-            school: "University of the Cordilleras",
-            period: "August 2019 - May 2021",
-            honor: "HIGH HONORS",
-            details: "Graduated with High Honors specializing in STEM track."
-        }
-    ],
-    certifications: [
-        { name: "Electronic Data Processing Specialist Eligibility", issuer: "Civil Service Commission", date: "September 2025" },
-        { name: "12th TOPCIT Philippines", issuer: "IITP", date: "July 2025" },
-        { name: "AI - Natural Language Processing Capacity Program", issuer: "National University", date: "March 2024" },
-        { name: "Information and Communication Technology Specialist Proficiency in Computer Programming", issuer: "Department of Information and Communications Technology", date: "February 2025" }
-    ],
-    projects: [
-        {
-            title: "Veteran Nexus: AI Case Management Platform",
-            desc: "AI-powered PWA for a US client that turns questionnaires and records into cited statement drafts. Features real-time AI streaming, PDF data extraction with SSN redaction, role-based access with MFA and Google sign-in, audit logging, and DOCX export. Deployed on AWS with a GitHub Actions and CodePipeline CI/CD workflow. Screenshots show fictional data.",
-            tech: "Next.js, NestJS, TypeScript, PostgreSQL, OpenAI API, Docker, AWS",
-            gallery: [vn1, vn2, vn3, vn4, vn5, vn6, vn7, vn8, vn9, vn10, vn11, vn12, vn13, vn14, vn15],
-        },
-        {
-            title: "D'Xplorer Travel & Tours Web & App",
-            desc: "Cross-platform Travel and Tours booking app with Admin panel using React Native & React (TypeScript) with PostgreSQL (Supabase): RPC, Edge Functions, Webhooks, Xendit Payment Integration. Admin panel for managing users, bookings, and content.",
-            tech: "React Native, React, Supabase, Tailwind",
-            gallery: [dx1, dx2, dx3, m1],
-            liveUrl: "https://www.dxtravels.online",
-        },
-        {
-            title: "Astoria Prime",
-            desc: "A scalable auction and marketplace web platform with Admin panel, streamlining product listings, bidding workflows, and transactions. Modular React and TypeScript frontend with secure authentication, role-based access control, dynamic dashboards, and real-time bidding interfaces.",
-            tech: "React, TypeScript, Supabase (PostgreSQL), Tailwind",
-            gallery: [ap2, ap5, ap3, ap4, ap1],
-            liveUrl: "https://astoriaprime.ca",
-        },
-        {
-            title: "Loan Management System",
-            desc: "A loan management system to track loans, payments, debtors, and balances, with automated loan calculations and reporting dashboards. Includes a collector mobile app for real-time payment recording. PostgreSQL (Supabase): RPC, Real-time, Edge Functions.",
-            tech: "React, React Native, Supabase, TypeScript",
-            gallery: [lm1, lm2, lm3, lm4, lm5, m4],
-        },
-        {
-            title: "Blue Phoenix Reviewer App and Web CMS",
-            desc: "Bar Exam preparation mobile app (Android/iOS) using React Native (TypeScript) with PostgreSQL (Supabase): RPC, Edge Functions, Webhooks, Real-time. CMS for admin using React to edit content of reviewers.",
-            tech: "React Native, React, Supabase, TypeScript",
-            gallery: [m2, m3, bpxw],
-        },
-        {
-            title: "Cloud-based RoBERTa SDG Assessment Tool",
-            desc: "Machine Learning Model (RoBERTa) trained with scraped data from different HEIs in the Philippines integrated in a website to assess HEI documents for compliance with the 17 SDGs.",
-            tech: "Python (Flask), Bootstrap, Node.js, NLP, RoBERTa, Google Cloud",
-            gallery: [st1, st2, st3],
-        },
-    ],
-    skills: [
-        {
-            title: 'Languages',
-            skills: [
-                'TypeScript', 'JavaScript', 'Python', 'Java', 'Kotlin',
-                'PHP', 'Dart', 'SQL', 'HTML', 'CSS',
-            ],
-        },
-        {
-            title: 'Frontend & Mobile',
-            skills: [
-                'React', 'Next.js', 'React Native', 'Flutter', 'Tauri',
-                'Tailwind CSS', 'Bootstrap', 'TanStack Query', 'PWA',
-            ],
-        },
-        {
-            title: 'Backend',
-            skills: [
-                'Node.js', 'NestJS', 'Express.js', 'Laravel', 'Flask',
-                'REST APIs', 'Drizzle ORM', 'Better Auth', 'OpenAPI/Swagger',
-            ],
-        },
-        {
-            title: 'AI & Machine Learning',
-            skills: [
-                'OpenAI API', 'Vercel AI SDK', 'LLMs', 'Prompt Engineering', 'NLP',
-                'RoBERTa', 'TensorFlow', 'PyTorch', 'Keras', 'Scikit-learn',
-            ],
-        },
-        {
-            title: 'Databases',
-            skills: [
-                'PostgreSQL', 'pgvector', 'Row-Level Security', 'MySQL', 'Supabase',
-                'Firebase', 'Elasticsearch',
-            ],
-        },
-        {
-            title: 'Cloud & DevOps',
-            skills: [
-                'AWS (EC2, RDS, S3, SES)', 'CloudFormation', 'CodePipeline', 'Docker', 'GitHub Actions',
-                'CI/CD', 'Nginx', 'Linux',
-            ],
-        },
-        {
-            title: 'Testing',
-            skills: [
-                'Vitest', 'Playwright', 'Postman',
-            ],
-        },
-        {
-            title: 'Automation & Tools',
-            skills: [
-                'n8n', 'Git', 'Jira', 'Confluence', 'OpenProject',
-                'Figma', 'VS Code',
-            ],
-        },
-        {
-            title: 'Design & Media',
-            skills: [
-                'Photoshop', 'Lightroom', 'Premiere Pro', 'After Effects',
-            ],
-        },
-    ],
+    ...profile,
+    projects: (profile.projects as Project[]).map((project) => ({ ...project, gallery: galleries[project.id] })),
     techIcons: [
         { name: 'Java', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/java/java-original.svg' },
         { name: 'JavaScript', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg' },

@@ -1,3 +1,27 @@
+# Joshua David's Portfolio
+
+React site built with Create React App, hosted on Vercel.
+
+- **Text** (experience, projects, skills, contact): `src/data/profile.json`
+- **Project images**: `src/data/portfolio.ts`, matched to a project by its `id`
+
+## Chatbot
+
+The chatbot calls `api/chat.js`, a Vercel function that asks an open-source model through
+[Ollama](https://ollama.com). The key stays on the server. Set these in Vercel under
+Settings → Environment Variables, then redeploy:
+
+| Variable          | Needed | What it is                                                                       |
+| ----------------- | ------ | -------------------------------------------------------------------------------- |
+| `OLLAMA_API_KEY`  | Yes    | A key from https://ollama.com/settings/keys                                      |
+| `OLLAMA_MODEL`    | No     | Model name, default `gpt-oss:20b`                                                |
+| `OLLAMA_BASE_URL` | No     | Your own Ollama server instead of `https://ollama.com` (it must be on the internet) |
+
+Without a key the chatbot gives short built-in answers. `npm start` doesn't run the function, so
+it does the same there; use `npx vercel dev` to try the real one locally.
+
+---
+
 # Getting Started with Create React App
 
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
