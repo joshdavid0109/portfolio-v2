@@ -42,7 +42,7 @@ export interface SkillGroup {
 export const portfolioData = {
     name: "Joshua Daniel David",
     title: "AI Business Process Analyst | Full Stack Web and App Developer",
-    bio: "AI Automation Business Analyst and Full-Stack Developer with experience analyzing business workflows, designing AI-driven automation, and building scalable web and mobile applications using modern frameworks, cloud platforms, and NLP technologies.",
+    bio: "Full-Stack Developer and AI Automation Business Analyst who turns manual business workflows into production-ready AI applications. Experienced in the full process, from analyzing requirements and designing automation to building and deploying web and mobile apps with Next.js, NestJS, TypeScript, PostgreSQL, the OpenAI API, Docker, and AWS.",
     contact: {
         email: "joshdan.david@gmail.com",
         phone: "+63 960 836 0277",
@@ -101,6 +101,11 @@ export const portfolioData = {
     ],
     projects: [
         {
+            title: "AI Case Management Platform",
+            desc: "AI-powered PWA for a US client that turns questionnaires and records into cited statement drafts. Features real-time AI streaming, PDF data extraction with SSN redaction, role-based access with MFA and Google sign-in, audit logging, and DOCX export. Deployed on AWS with a GitHub Actions and CodePipeline CI/CD workflow.",
+            tech: "Next.js, NestJS, TypeScript, PostgreSQL, OpenAI API, Docker, AWS",
+        },
+        {
             title: "D'Xplorer Travel & Tours Web & App",
             desc: "Cross-platform Travel and Tours booking app with Admin panel using React Native & React (TypeScript) with PostgreSQL (Supabase): RPC, Edge Functions, Webhooks, Xendit Payment Integration. Admin panel for managing users, bookings, and content.",
             tech: "React Native, React, Supabase, Tailwind",
@@ -136,36 +141,63 @@ export const portfolioData = {
     skills: [
         {
             title: 'Languages',
-            skills: ['Java', 'JavaScript', 'TypeScript', 'Python', 'PHP', 'Kotlin', 'Swift', 'Flutter'],
+            skills: [
+                'TypeScript', 'JavaScript', 'Python', 'Java', 'Kotlin',
+                'Swift', 'PHP', 'Dart', 'SQL', 'HTML',
+                'CSS',
+            ],
         },
         {
-            title: 'Frameworks & Libraries',
+            title: 'Frontend & Mobile',
             skills: [
-                'React', 'React Native', 'Laravel', 'Express.js',
-                'Flask', 'Bootstrap', 'Tailwind', 'Tauri',
+                'React', 'Next.js', 'React Native', 'Flutter', 'Tauri',
+                'Tailwind CSS', 'Bootstrap', 'TanStack Query', 'PWA',
+            ],
+        },
+        {
+            title: 'Backend',
+            skills: [
+                'Node.js', 'NestJS', 'Express.js', 'Laravel', 'Flask',
+                'REST APIs', 'Drizzle ORM', 'Better Auth', 'OpenAPI/Swagger',
             ],
         },
         {
             title: 'AI & Machine Learning',
             skills: [
-                'TensorFlow', 'PyTorch', 'Scikit-learn',
-                'Keras', 'NLP', 'LLMs', 'RoBERTa',
+                'OpenAI API', 'Vercel AI SDK', 'LLMs', 'Prompt Engineering', 'NLP',
+                'RoBERTa', 'TensorFlow', 'PyTorch', 'Keras', 'Scikit-learn',
             ],
         },
         {
             title: 'Databases',
-            skills: ['PostgreSQL', 'MySQL', 'Firebase', 'Supabase'],
-        },
-        {
-            title: 'Tools',
             skills: [
-                'Git', 'n8n', 'Figma', 'Docker', 'Postman', 'VS Code', 'JIRA', 'OpenProject',
+                'PostgreSQL', 'pgvector', 'Row-Level Security', 'MySQL', 'Supabase',
+                'Firebase',
             ],
         },
         {
-            title: 'Other',
+            title: 'Cloud & DevOps',
             skills: [
-                'REST APIs', 'GitHub Actions', 'RLS Policies',
+                'AWS (EC2, RDS, S3, SES)', 'CloudFormation', 'CodePipeline', 'Docker', 'GitHub Actions',
+                'CI/CD', 'Nginx', 'Linux',
+            ],
+        },
+        {
+            title: 'Testing',
+            skills: [
+                'Vitest', 'Playwright', 'Postman',
+            ],
+        },
+        {
+            title: 'Automation & Tools',
+            skills: [
+                'n8n', 'Git', 'Jira', 'Confluence', 'OpenProject',
+                'Figma', 'VS Code',
+            ],
+        },
+        {
+            title: 'Design & Media',
+            skills: [
                 'Photoshop', 'Lightroom', 'Premiere Pro', 'After Effects',
             ],
         },
