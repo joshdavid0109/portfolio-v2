@@ -19,6 +19,21 @@ import bpxw from "../assets/bpx-w.png";
 import st1 from "../assets/st1.png";
 import st2 from "../assets/st2.png";
 import st3 from "../assets/st3.png";
+import vn1 from "../assets/vn/01-dashboard.png";
+import vn2 from "../assets/vn/02-studio.png";
+import vn3 from "../assets/vn/03-review.png";
+import vn4 from "../assets/vn/04-questions-dialog.png";
+import vn5 from "../assets/vn/05-profile.png";
+import vn6 from "../assets/vn/06-answers.png";
+import vn7 from "../assets/vn/07-documents.png";
+import vn8 from "../assets/vn/08-redacted.png";
+import vn9 from "../assets/vn/09-template.png";
+import vn10 from "../assets/vn/10-builder.png";
+import vn11 from "../assets/vn/11-mobile.png";
+import vn12 from "../assets/vn/12-report.png";
+import vn13 from "../assets/vn/13-users.png";
+import vn14 from "../assets/vn/14-activity.png";
+import vn15 from "../assets/vn/15-signin.png";
 
 export interface Project {
     title: string;
@@ -41,39 +56,54 @@ export interface SkillGroup {
 
 export const portfolioData = {
     name: "Joshua Daniel David",
-    title: "AI Business Process Analyst | Full Stack Web and App Developer",
-    bio: "Full-Stack Developer and AI Automation Business Analyst who turns manual business workflows into production-ready AI applications. Experienced in the full process, from analyzing requirements and designing automation to building and deploying web and mobile apps with Next.js, NestJS, TypeScript, PostgreSQL, the OpenAI API, Docker, and AWS.",
+    title: "Full Stack Web and App Developer | Former AI Business Analyst | Computer Science Graduate",
+    bio: "Full-Stack Developer and AI Automation Business Analyst who turns manual workflows into production-ready AI applications, from requirements analysis to deployment, using Next.js, NestJS, TypeScript, PostgreSQL, the OpenAI API, Docker, and AWS.",
     contact: {
         email: "joshdan.david@gmail.com",
         phone: "+63 960 836 0277",
         location: "Baguio City, Philippines",
-        linkedin: "https://www.linkedin.com/in/joshua-daniel-david",
+        linkedin: "https://www.linkedin.com/in/josh-daniel-david",
         github: "https://github.com/joshdavid0109",
-        resume: "https://yyhgylabobrhkqzoqiik.supabase.co/storage/v1/object/public/cv/JoshuaDavid_Resume2026.pdf"
+        resume: "/Joshua-Daniel-David-Resume.pdf"
     },
     experience: [
         {
-            role: "Software Engineer",
-            company: "Freelance",
-            period: "July 2025 - Present",
-            type: "FULL-TIME",
+            role: "Associate Software Engineer",
+            company: "CRM Online Australia Pty Ltd",
+            period: "April 2026 - Present",
+            type: "FULL-TIME, REMOTE",
             details: [
-                "Developed and maintained scalable web and mobile applications",
-                "Collaborated with cross-functional teams to design and implement new features",
-                "Optimized application performance and improved user experience"
+                "Maintain and enhance a CRM web application built with PHP, Laravel, and PostgreSQL, delivering new features, bug fixes, and ongoing support",
+                "Develop the companion mobile app in Flutter, giving users access to CRM features on their phones",
+                "Implement search using Elasticsearch, helping users find records quickly across the system",
+                "Write and optimize PostgreSQL queries to keep data accurate and pages responsive",
+                "Collaborate with QA engineers to reproduce, fix, and verify reported issues before release",
+                "Track and prioritize tasks, bugs, and progress in Jira"
             ]
         },
         {
-            role: "AI Business Process Analyst",
+            role: "Full Stack Software Engineer",
+            company: "Veteran Nexus (US client)",
+            period: "November 2026 - December 2026",
+            type: "FREELANCE, REMOTE",
+            details: [
+                "Built and deployed an AI-powered case management PWA with Next.js, NestJS, TypeScript, PostgreSQL, and the OpenAI API, turning questionnaire answers and uploaded records into source-cited statement drafts",
+                "Implemented real-time AI streaming, PDF data extraction with SSN redaction, role-based access with MFA and Google sign-in, audit logging, and DOCX export",
+                "Containerized with Docker and deployed on AWS (EC2, RDS, S3, SES) with a GitHub Actions and CodePipeline CI/CD workflow"
+            ]
+        },
+        {
+            role: "AI Automation Business Analyst",
             company: "Pop AI Technologies",
-            period: "October 2025 - February 2026",
-            type: "CONTRACTUAL",
+            period: "October 2025 - March 2026",
+            type: "CONTRACT",
             details: [
                 "Analyze and map business processes to identify areas for AI and automation integration",
-                "Translate business needs into AI solution requirements and workflows",
+                "Translate business needs into AI solution requirements and workflows using n8n and Python",
                 "Create and test automation prototypes to ensure technical feasibility and business value",
-                "Collaborate with dev team to design and validate AI-driven process improvements",
-                "Evaluate performance of AI systems and ensure continuous optimization"
+                "Lead the dev team to design and validate AI-driven process improvements",
+                "Evaluate performance of AI systems and ensure continuous optimization",
+                "Communicate insights and recommendations to stakeholders for data-informed decisions"
             ]
         }
     ],
@@ -97,13 +127,14 @@ export const portfolioData = {
         { name: "Electronic Data Processing Specialist Eligibility", issuer: "Civil Service Commission", date: "September 2025" },
         { name: "12th TOPCIT Philippines", issuer: "IITP", date: "July 2025" },
         { name: "AI - Natural Language Processing Capacity Program", issuer: "National University", date: "March 2024" },
-        { name: "ICT Specialist - Computer Programming", issuer: "DICT", date: "February 2025" }
+        { name: "Information and Communication Technology Specialist Proficiency in Computer Programming", issuer: "Department of Information and Communications Technology", date: "February 2025" }
     ],
     projects: [
         {
-            title: "AI Case Management Platform",
-            desc: "AI-powered PWA for a US client that turns questionnaires and records into cited statement drafts. Features real-time AI streaming, PDF data extraction with SSN redaction, role-based access with MFA and Google sign-in, audit logging, and DOCX export. Deployed on AWS with a GitHub Actions and CodePipeline CI/CD workflow.",
+            title: "Veteran Nexus: AI Case Management Platform",
+            desc: "AI-powered PWA for a US client that turns questionnaires and records into cited statement drafts. Features real-time AI streaming, PDF data extraction with SSN redaction, role-based access with MFA and Google sign-in, audit logging, and DOCX export. Deployed on AWS with a GitHub Actions and CodePipeline CI/CD workflow. Screenshots show fictional data.",
             tech: "Next.js, NestJS, TypeScript, PostgreSQL, OpenAI API, Docker, AWS",
+            gallery: [vn1, vn2, vn3, vn4, vn5, vn6, vn7, vn8, vn9, vn10, vn11, vn12, vn13, vn14, vn15],
         },
         {
             title: "D'Xplorer Travel & Tours Web & App",
@@ -114,14 +145,14 @@ export const portfolioData = {
         },
         {
             title: "Astoria Prime",
-            desc: "A scalable auction and marketplace web platform with Admin panel designed to streamline product listings, bidding, and transactions.",
-            tech: "React, Supabase (PostgreSQL), Tailwind",
+            desc: "A scalable auction and marketplace web platform with Admin panel, streamlining product listings, bidding workflows, and transactions. Modular React and TypeScript frontend with secure authentication, role-based access control, dynamic dashboards, and real-time bidding interfaces.",
+            tech: "React, TypeScript, Supabase (PostgreSQL), Tailwind",
             gallery: [ap2, ap5, ap3, ap4, ap1],
             liveUrl: "https://astoriaprime.ca",
         },
         {
             title: "Loan Management System",
-            desc: "A comprehensive loan management system that automates loan processing, tracking, and reporting.",
+            desc: "A loan management system to track loans, payments, debtors, and balances, with automated loan calculations and reporting dashboards. Includes a collector mobile app for real-time payment recording. PostgreSQL (Supabase): RPC, Real-time, Edge Functions.",
             tech: "React, React Native, Supabase, TypeScript",
             gallery: [lm1, lm2, lm3, lm4, lm5, m4],
         },
@@ -133,7 +164,7 @@ export const portfolioData = {
         },
         {
             title: "Cloud-based RoBERTa SDG Assessment Tool",
-            desc: "Machine Learning Model (RoBERTa) trained with scraped data from different HEIs in the Philippines integrated in a website to assess HEI documents with their compliance to SDG.",
+            desc: "Machine Learning Model (RoBERTa) trained with scraped data from different HEIs in the Philippines integrated in a website to assess HEI documents for compliance with the 17 SDGs.",
             tech: "Python (Flask), Bootstrap, Node.js, NLP, RoBERTa, Google Cloud",
             gallery: [st1, st2, st3],
         },
@@ -143,8 +174,7 @@ export const portfolioData = {
             title: 'Languages',
             skills: [
                 'TypeScript', 'JavaScript', 'Python', 'Java', 'Kotlin',
-                'Swift', 'PHP', 'Dart', 'SQL', 'HTML',
-                'CSS',
+                'PHP', 'Dart', 'SQL', 'HTML', 'CSS',
             ],
         },
         {
@@ -172,7 +202,7 @@ export const portfolioData = {
             title: 'Databases',
             skills: [
                 'PostgreSQL', 'pgvector', 'Row-Level Security', 'MySQL', 'Supabase',
-                'Firebase',
+                'Firebase', 'Elasticsearch',
             ],
         },
         {

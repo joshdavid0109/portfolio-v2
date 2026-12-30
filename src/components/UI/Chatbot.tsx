@@ -45,7 +45,7 @@ const Chatbot: React.FC = () => {
         - Experience: ${JSON.stringify(portfolioData.experience)}
         - Projects: ${JSON.stringify(portfolioData.projects)}
         - Skills: ${JSON.stringify(portfolioData.skills)}
-        - Background: Magna Cum Laude, AI Analyst at Pop AI Technologies.
+        - Background: Magna Cum Laude, Associate Software Engineer at CRM Online Australia, former AI Automation Business Analyst at Pop AI Technologies.
         
         Instructions:
         1. Answer ONLY based on the profile above.
@@ -57,8 +57,8 @@ const Chatbot: React.FC = () => {
     const generateHeuristicResponse = (query: string): string => {
         const q = query.toLowerCase();
         if (q.includes('skill') || q.includes('tech')) return `Josh is an expert in ${portfolioData.skills[0].skills.slice(0, 3).join(', ')} and AI tools like LLMs and NLP.`;
-        if (q.includes('experience')) return `Josh recently served as an AI Business Process Analyst at Pop AI Technologies.`;
-        if (q.includes('project')) return `He has developed several missions including D'Xplorer Travel & Tours and Astoria Prime.`;
+        if (q.includes('experience')) return `Josh is an Associate Software Engineer at CRM Online Australia. He also built an AI case management platform for Veteran Nexus and was an AI Automation Business Analyst at Pop AI Technologies.`;
+        if (q.includes('project')) return `He has developed several missions including Veteran Nexus, D'Xplorer Travel & Tours and Astoria Prime.`;
         return `I'm currently in 'Heuristic Mode' because no Hugging Face token was found. Please ask about "skills", "experience", or "projects"!`;
     }
 

@@ -5,6 +5,7 @@ import { portfolioData } from '../../data/portfolio';
 
 const Projects: React.FC = () => {
     const [imageIndexes, setImageIndexes] = useState<{ [key: number]: number }>({});
+    const [expanded, setExpanded] = useState<{ [key: number]: boolean }>({});
 
     const nextImage = (projectIndex: number, galleryLength: number) => {
         setImageIndexes((prev) => ({
@@ -86,7 +87,14 @@ const Projects: React.FC = () => {
                             <div className="p-6 flex-1 flex flex-col">
                                 <div className="absolute top-0 left-0 w-1 h-full bg-cyan-500 scale-y-0 group-hover:scale-y-100 transition-transform origin-top" />
                                 <h3 className="text-xl font-bold mb-3 text-white group-hover:text-cyan-400 transition-colors uppercase">{project.title}</h3>
-                                <p className="text-gray-400 text-sm mb-6 line-clamp-3 leading-relaxed">{project.desc}</p>
+                                <p className={`text-gray-400 text-sm mb-2 leading-relaxed ${expanded[i] ? '' : 'line-clamp-3'}`}>{project.desc}</p>
+                                <button
+                                    onClick={() => setExpanded((prev) => ({ ...prev, [i]: !prev[i] }))}
+                                    aria-expanded={!!expanded[i]}
+                                    className="self-start py-1 mb-5 text-cyan-400 hover:text-white text-[10px] uppercase tracking-widest font-bold transition-colors"
+                                >
+                                    {expanded[i] ? 'Show less' : 'Read more'}
+                                </button>
                                 <div className="flex flex-wrap gap-2 mb-8 mt-auto">
                                     {project.tech.split(',').map((t, idx) => (
                                         <span key={idx} className="text-[9px] px-2 py-1 bg-cyan-500/10 border border-cyan-500/20 text-cyan-500 rounded uppercase tracking-wider font-bold">
