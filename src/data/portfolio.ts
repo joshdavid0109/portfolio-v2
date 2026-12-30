@@ -9,11 +9,12 @@ const image = (name: string): string => require(`../assets/work/${name}.webp`);
  * The facts live in profile.json, which the chatbot function (api/chat.js) reads too.
  * This adds the plain-language version for business owners, and the images.
  */
-const extras: Record<string, { name: string; kind: string; forClients: string; note?: string; images: string[] }> = {
+const extras: Record<string, { name: string; kind: string; forClients: string; note?: string; phone?: string; images: string[] }> = {
     dxplorer: {
         name: "D'Xplorer Travel & Tours",
         kind: 'Travel booking website and app',
         forClients: 'Travellers browse tours, book and pay online, on the website or the phone app. Staff manage bookings, customers and content from one admin panel.',
+        phone: 'phone-dx',
         images: ['dx-home', 'dx-tour', 'dx-app', 'dx-download'],
     },
     'astoria-prime': {
@@ -26,6 +27,7 @@ const extras: Record<string, { name: string; kind: string; forClients: string; n
         name: 'Loan Management System',
         kind: 'Business system and phone app',
         forClients: 'Every loan, payment and balance in one place, with the calculations done automatically. Collectors record payments on their phones and the office sees them straight away.',
+        phone: 'phone-lm',
         images: ['lm-dashboard', 'lm-app', 'lm-calculator', 'lm-schedule', 'lm-payments', 'lm-repayment'],
     },
     'veteran-nexus': {
@@ -33,13 +35,15 @@ const extras: Record<string, { name: string; kind: string; forClients: string; n
         kind: 'AI case management for a US client',
         forClients: 'Turns questionnaires and records into a first draft of a statement, with sources cited so staff can check every fact. Social Security numbers are hidden automatically.',
         note: 'Screenshots show fictional data.',
+        phone: 'phone-vn',
         images: ['dashboard', 'studio', 'review', 'questions-dialog', 'profile', 'answers', 'documents', 'redacted', 'template', 'builder', 'mobile', 'report', 'users', 'activity', 'signin'].map((n) => `vn-${n}`),
     },
     'blue-phoenix': {
         name: 'Blue Phoenix',
         kind: 'Bar exam reviewer app',
         forClients: 'A study app for Android and iPhone, with its own content editor. The team updates the review material themselves, without calling a developer.',
-        images: ['bp-app', 'bp-reader', 'bp-cms'],
+        phone: 'phone-bp',
+        images: ['bp-cms', 'bp-app', 'bp-reader'],
     },
     'roberta-sdg': {
         name: 'SDG Assessment Tool',
@@ -58,6 +62,8 @@ export interface Project {
     note?: string;
     tech: string[];
     liveUrl?: string;
+    /** A single phone screen, shown in front of the first image. */
+    phone?: string;
     images: string[];
 }
 
@@ -69,6 +75,7 @@ const all: Project[] = profile.projects.map((p) => {
         forEmployers: p.desc.replace(' Screenshots show fictional data.', ''),
         tech: p.tech.split(/, (?![^(]*\))/),
         liveUrl: p.liveUrl,
+        phone: extra.phone && image(extra.phone),
         images: images.map(image),
     };
 });

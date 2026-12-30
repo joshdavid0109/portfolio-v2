@@ -61,6 +61,14 @@ export interface Idea {
 
 export const firstIdea: Idea = { name: '', business: 'food', features: ['book'], palette: 0 };
 
+/** Examples that play in the preview until the visitor touches it. Names are made up. */
+export const examples: Idea[] = [
+    { name: 'Luna Café', business: 'food', features: ['book'], palette: 0 },
+    { name: 'Hilaga Home', business: 'shop', features: ['sell', 'pay'], palette: 1 },
+    { name: 'Pine Trails', business: 'travel', features: ['book', 'app'], palette: 2 },
+    { name: 'Rosal Spa', business: 'health', features: ['book', 'ai'], palette: 3 },
+];
+
 export const ideaEmail = (idea: Idea): { subject: string; body: string } => {
     const name = idea.name.trim() || 'my business';
     const business = businesses.find((b) => b.id === idea.business)!;

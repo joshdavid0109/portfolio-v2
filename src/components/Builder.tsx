@@ -1,19 +1,40 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { businesses, FeatureId, features, Idea, ideaEmail, palettes } from '../data/builder';
 import { profile, projectName } from '../data/portfolio';
 import MiniSite from './MiniSite';
 
 interface Props {
+    /** What the preview shows: the visitor's idea, or an example while they play. */
     idea: Idea;
+    playing: boolean;
+    onPlay: (play: boolean) => void;
     onChange: (idea: Idea) => void;
     onOpenProject: (id: string) => void;
 }
 
-const Builder: React.FC<Props> = ({ idea, onChange, onOpenProject }) => {
+const Builder: React.FC<Props> = ({ idea, playing, onPlay, onChange: change, onOpenProject }) => {
     const [copied, setCopied] = useState(false);
     const [fontLoads, setFontLoads] = useState(0);
     const business = businesses.find((b) => b.id === idea.business)!;
-    const email = ideaEmail(idea);
+    const controls = useRef<HTMLDivElement>(null);
+    const controlsTop = useRef<number | null>(null);
+
+    // Touching anything while an example plays keeps its look, but never its made-up name.
+    const onChange = (next: Idea) => {
+        if (next.name === idea.name) controlsTop.current = controls.current?.getBoundingClientRect().top ?? null;
+        change(playing && next.name === idea.name ? { ...next, name: '' } : next);
+    };
+
+    // On phones the preview sits above the controls and changes height with them. Scroll by the
+    // same amount, so the thing that was just tapped stays under the thumb.
+    useLayoutEffect(() => {
+        if (controlsTop.current === null || !controls.current) return;
+        const moved = controls.current.getBoundingClientRect().top - controlsTop.current;
+        controlsTop.current = null;
+        if (Math.abs(moved) > 1) window.scrollBy({ top: moved, behavior: 'instant' as ScrollBehavior });
+    }, [idea]);
+
+    const email = ideaEmail(playing ? { ...idea, name: '' } : idea);
     const toggle = (id: FeatureId) =>
         onChange({ ...idea, features: idea.features.includes(id) ? idea.features.filter((f) => f !== id) : [...idea.features, id] });
 
@@ -37,10 +58,10 @@ const Builder: React.FC<Props> = ({ idea, onChange, onOpenProject }) => {
     };
 
     return (
-        <section className="hero wrap" id="top">
+        <section className="hero" id="top"><div className="wrap">
             <h1 className="headline" style={{ '--length': Math.max(idea.name.length, 13) } as React.CSSProperties}>
-                Let&rsquo;s build{' '}
-                <span className={`name-field ${idea.name ? '' : 'empty'}`}>
+                Let&rsquo;s build<br />
+                <span className={`name-field ${idea.name ? '' : 'empty'} ${playing ? 'playing' : ''}`}>
                     <span key={fontLoads} className="name-width" aria-hidden="true">{idea.name || 'your business'}</span>
                     <input
                         id="business-name"
@@ -51,18 +72,19 @@ const Builder: React.FC<Props> = ({ idea, onChange, onOpenProject }) => {
                         maxLength={24}
                         autoComplete="organization"
                         spellCheck={false}
+                        onFocus={() => { if (playing) change({ ...idea, name: '' }); }}
                         onChange={(e) => onChange({ ...idea, name: e.target.value })}
                         onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
                     />
                 </span>{' '}
-                a&nbsp;website.
+                <span className="rest">a&nbsp;website.</span>
             </h1>
             <p className="lede">
                 I&rsquo;m Josh, a web and app developer in the Philippines. Type your business name in the line above and watch your site take shape.
             </p>
 
             <div className="builder">
-                <div className="controls">
+                <div className="controls" ref={controls}>
                     <fieldset>
                         <legend>What kind of business?</legend>
                         <div className="kinds">
@@ -100,9 +122,9 @@ const Builder: React.FC<Props> = ({ idea, onChange, onOpenProject }) => {
                         <button className="link" onClick={copy}>{copied ? 'Copied' : 'Copy as text'}</button>
                     </div>
                 </div>
-                <MiniSite idea={idea} business={business} />
+                <MiniSite idea={idea} business={business} playing={playing} onPlay={onPlay} />
             </div>
-        </section>
+        </div></section>
     );
 };
 

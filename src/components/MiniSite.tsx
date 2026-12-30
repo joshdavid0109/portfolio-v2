@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Lock, Plus, ShoppingBag } from 'lucide-react';
+import { Lock, Pause, Play, Plus, ShoppingBag } from 'lucide-react';
 import { Business, FeatureId, Idea } from '../data/builder';
 import Scene from './Scene';
 
@@ -13,7 +13,7 @@ const nextDays = () =>
     });
 
 /** The small website that builds itself from the visitor's choices. Its buttons really work. */
-const MiniSite: React.FC<{ idea: Idea; business: Business }> = ({ idea, business }) => {
+const MiniSite: React.FC<{ idea: Idea; business: Business; playing: boolean; onPlay: (play: boolean) => void }> = ({ idea, business, playing, onPlay }) => {
     const [day, setDay] = useState(1);
     const [bag, setBag] = useState(0);
     const [paid, setPaid] = useState(false);
@@ -31,7 +31,9 @@ const MiniSite: React.FC<{ idea: Idea; business: Business }> = ({ idea, business
     return (
         <div className="preview" role="group" aria-label={`Preview of a website for ${name}`}>
             <div className="window">
-                <div className="address"><Lock size={11} aria-hidden="true" />{domain(name)}</div>
+                <div className="address"><Lock size={11} aria-hidden="true" />{domain(name)}
+                    <button onClick={() => onPlay(!playing)} aria-label={playing ? 'Pause the examples' : 'Play some examples'}>{playing ? <Pause size={15} /> : <Play size={15} />}</button>
+                </div>
                 <div className="mini-hero">
                     <div className="mini-text">
                         <div className="mini-nav">
