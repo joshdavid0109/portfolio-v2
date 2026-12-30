@@ -2,13 +2,18 @@
 
 React site built with Create React App, hosted on Vercel.
 
-- **Text** (experience, projects, skills, contact): `src/data/profile.json`
-- **Project images**: `src/data/portfolio.ts`, matched to a project by its `id`
+- **Facts** (experience, projects, skills, contact): `src/data/profile.json`
+- **Plain-language project text and images**: `src/data/portfolio.ts`
+- **The website preview** (business types, features, colours): `src/data/builder.ts`
+- **Look**: `src/styles.css`, one file with no framework
+
+The page has two versions, switched in the header. To send someone straight to the one for
+employers, add `?for=employers` to the address.
 
 ## Chatbot
 
-**Off for now.** To turn it back on, render `<Chatbot />` (`src/components/UI/Chatbot.tsx`) at the
-end of `src/App.tsx` and set the key below.
+**Off for now.** The function below still works, but this design has no chat window yet. The old
+one is in git history: `git show 585a2de:src/components/UI/Chatbot.tsx`.
 
 The chatbot calls `api/chat.js`, a Vercel function that asks an open-source model hosted by
 [Groq](https://groq.com). The key stays on the server. Set it in Vercel under
@@ -23,51 +28,7 @@ Without a key, or once Groq's free limit is used up, the chatbot gives short bui
 `npm start` doesn't run the function, so it does the same there; use `npx vercel dev` to try the
 real one locally.
 
----
+## Commands
 
-# Getting Started with Create React App
-
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
-
-## Available Scripts
-
-In the project directory, you can run:
-
-### `npm start`
-
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
-
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
-
-### `npm test`
-
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
-
-### `npm run build`
-
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
-
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
-
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
+- `npm start` runs the site at http://localhost:3000
+- `npm run build` makes the version that goes live, in `build/`

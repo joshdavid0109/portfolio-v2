@@ -1,87 +1,123 @@
-import dx1 from "../assets/dx1.png";
-import dx2 from "../assets/dx2.png";
-import dx3 from "../assets/dx3.png";
-import ap1 from "../assets/ap1.png";
-import ap2 from "../assets/ap2.png";
-import ap3 from "../assets/ap3.png";
-import ap4 from "../assets/ap4.png";
-import ap5 from "../assets/ap5.png";
-import lm1 from "../assets/lm1.png";
-import lm2 from "../assets/lm2.png";
-import lm3 from "../assets/lm3.png";
-import lm4 from "../assets/lm4.png";
-import lm5 from "../assets/lm5.png";
-import m1 from "../assets/1.png";
-import m2 from "../assets/2.png";
-import m3 from "../assets/3.png";
-import m4 from "../assets/4.png";
-import bpxw from "../assets/bpx-w.png";
-import st1 from "../assets/st1.png";
-import st2 from "../assets/st2.png";
-import st3 from "../assets/st3.png";
-import vn1 from "../assets/vn/01-dashboard.png";
-import vn2 from "../assets/vn/02-studio.png";
-import vn3 from "../assets/vn/03-review.png";
-import vn4 from "../assets/vn/04-questions-dialog.png";
-import vn5 from "../assets/vn/05-profile.png";
-import vn6 from "../assets/vn/06-answers.png";
-import vn7 from "../assets/vn/07-documents.png";
-import vn8 from "../assets/vn/08-redacted.png";
-import vn9 from "../assets/vn/09-template.png";
-import vn10 from "../assets/vn/10-builder.png";
-import vn11 from "../assets/vn/11-mobile.png";
-import vn12 from "../assets/vn/12-report.png";
-import vn13 from "../assets/vn/13-users.png";
-import vn14 from "../assets/vn/14-activity.png";
-import vn15 from "../assets/vn/15-signin.png";
-import profile from "./profile.json";
+import profile from './profile.json';
+
+/** Who the page is written for. Visitors switch it in the header; ?for=employers opens on "hire". */
+export type Mode = 'client' | 'hire';
+
+const image = (name: string): string => require(`../assets/work/${name}.webp`);
+
+/**
+ * The facts live in profile.json, which the chatbot function (api/chat.js) reads too.
+ * This adds the plain-language version for business owners, and the images.
+ */
+const extras: Record<string, { name: string; kind: string; forClients: string; note?: string; images: string[] }> = {
+    dxplorer: {
+        name: "D'Xplorer Travel & Tours",
+        kind: 'Travel booking website and app',
+        forClients: 'Travellers browse tours, book and pay online, on the website or the phone app. Staff manage bookings, customers and content from one admin panel.',
+        images: ['dx-home', 'dx-tour', 'dx-app', 'dx-download'],
+    },
+    'astoria-prime': {
+        name: 'Astoria Prime',
+        kind: 'Online marketplace and auctions',
+        forClients: 'People buy at a fixed price or bid live, and finish the sale online. Sellers, buyers and staff each get the screens they need.',
+        images: ['ap-listing', 'ap-categories', 'ap-product', 'ap-bid'],
+    },
+    'loan-management': {
+        name: 'Loan Management System',
+        kind: 'Business system and phone app',
+        forClients: 'Every loan, payment and balance in one place, with the calculations done automatically. Collectors record payments on their phones and the office sees them straight away.',
+        images: ['lm-dashboard', 'lm-app', 'lm-calculator', 'lm-schedule', 'lm-payments', 'lm-repayment'],
+    },
+    'veteran-nexus': {
+        name: 'Veteran Nexus',
+        kind: 'AI case management for a US client',
+        forClients: 'Turns questionnaires and records into a first draft of a statement, with sources cited so staff can check every fact. Social Security numbers are hidden automatically.',
+        note: 'Screenshots show fictional data.',
+        images: ['dashboard', 'studio', 'review', 'questions-dialog', 'profile', 'answers', 'documents', 'redacted', 'template', 'builder', 'mobile', 'report', 'users', 'activity', 'signin'].map((n) => `vn-${n}`),
+    },
+    'blue-phoenix': {
+        name: 'Blue Phoenix',
+        kind: 'Bar exam reviewer app',
+        forClients: 'A study app for Android and iPhone, with its own content editor. The team updates the review material themselves, without calling a developer.',
+        images: ['bp-app', 'bp-reader', 'bp-cms'],
+    },
+    'roberta-sdg': {
+        name: 'SDG Assessment Tool',
+        kind: 'Machine learning for universities',
+        forClients: "Upload a university's report and it shows which of the 17 UN Sustainable Development Goals the document supports, using a language model trained for the job.",
+        images: ['sdg-home', 'sdg-upload', 'sdg-results'],
+    },
+};
 
 export interface Project {
     id: string;
-    title: string;
-    desc: string;
-    tech: string;
-    gallery?: string[];
-    liveUrl?: string;
-    repoUrl?: string;
-}
-
-export interface Tech {
     name: string;
-    icon: string;
+    kind: string;
+    forClients: string;
+    forEmployers: string;
+    note?: string;
+    tech: string[];
+    liveUrl?: string;
+    images: string[];
 }
 
-export interface SkillGroup {
-    title: string;
-    skills: string[];
-}
+const all: Project[] = profile.projects.map((p) => {
+    const { images, ...extra } = extras[p.id];
+    return {
+        id: p.id,
+        ...extra,
+        forEmployers: p.desc.replace(' Screenshots show fictional data.', ''),
+        tech: p.tech.split(/, (?![^(]*\))/),
+        liveUrl: p.liveUrl,
+        images: images.map(image),
+    };
+});
 
-/** Images for each project in profile.json, by project id. */
-const galleries: Record<string, string[]> = {
-    "veteran-nexus": [vn1, vn2, vn3, vn4, vn5, vn6, vn7, vn8, vn9, vn10, vn11, vn12, vn13, vn14, vn15],
-    "dxplorer": [dx1, dx2, dx3, m1],
-    "astoria-prime": [ap2, ap5, ap3, ap4, ap1],
-    "loan-management": [lm1, lm2, lm3, lm4, lm5, m4],
-    "blue-phoenix": [m2, m3, bpxw],
-    "roberta-sdg": [st1, st2, st3],
+const order: Record<Mode, string[]> = {
+    client: ['dxplorer', 'astoria-prime', 'loan-management', 'veteran-nexus', 'blue-phoenix', 'roberta-sdg'],
+    hire: ['veteran-nexus', 'dxplorer', 'astoria-prime', 'loan-management', 'blue-phoenix', 'roberta-sdg'],
 };
 
-/**
- * The text lives in profile.json, which the chatbot (api/chat.js) reads too, so the site and
- * the chatbot always say the same thing. Edit it there.
- */
-export const portfolioData = {
-    ...profile,
-    projects: (profile.projects as Project[]).map((project) => ({ ...project, gallery: galleries[project.id] })),
-    techIcons: [
-        { name: 'Java', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/java/java-original.svg' },
-        { name: 'JavaScript', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg' },
-        { name: 'TypeScript', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg' },
-        { name: 'Python', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg' },
-        { name: 'React', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg' },
-        { name: 'Laravel', icon: 'https://cdn.simpleicons.org/laravel/FF2D20' },
-        { name: 'PostgreSQL', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postgresql/postgresql-original.svg' },
-        { name: 'Firebase', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/firebase/firebase-plain.svg' },
-        { name: 'n8n', icon: 'https://cdn.simpleicons.org/n8n/EF6C00' },
-    ]
+export const projectsFor = (mode: Mode): Project[] => order[mode].map((id) => all.find((p) => p.id === id)!);
+export const projectName = (id: string): string => extras[id].name;
+export { profile };
+
+/** Skills whose name on the page differs from how the work describes them. */
+const wording: Record<string, RegExp> = {
+    React: /\bReact\b(?! Native)/,
+    'Tailwind CSS': /\bTailwind\b/,
+    PWA: /\bPWA\b/,
+    Dart: /\bFlutter\b/,
+    SQL: /PostgreSQL queries/,
+    LLMs: /\bLLM|OpenAI API/,
+    'AWS (EC2, RDS, S3, SES)': /\bAWS\b/,
+    CodePipeline: /CodePipeline/,
+    Git: /\bGit\b(?!Hub)/,
+};
+
+/** Used in the project (checked in its code), but too detailed for its description. */
+const alsoUsed: Record<string, string[]> = {
+    'veteran-nexus': ['React', 'Drizzle ORM', 'Better Auth', 'OpenAPI/Swagger', 'Vercel AI SDK', 'pgvector', 'TanStack Query', 'Tailwind CSS', 'CloudFormation', 'Nginx', 'Vitest', 'Playwright'],
+};
+
+export interface Use {
+    where: string;
+    how: string;
+    projectId?: string;
+}
+
+/** Every job and project that mentions a skill, so the page can show where it was used. */
+export const usesOf = (skill: string): Use[] => {
+    const pattern = wording[skill] ?? new RegExp(`(^|[^A-Za-z])${skill.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}(?![A-Za-z])`);
+    const jobs = profile.experience
+        .filter((job) => !job.company.startsWith('Veteran Nexus'))
+        .flatMap((job) => {
+            // The line that opens with the skill says the most about it.
+            const [how] = job.details.filter((line) => pattern.test(line)).sort((a, b) => a.search(pattern) - b.search(pattern));
+            return how ? [{ where: job.company, how }] : [];
+        });
+    const projects = projectsFor('hire')
+        .filter((p) => pattern.test(p.tech.join(', ')) || pattern.test(p.forEmployers) || alsoUsed[p.id]?.includes(skill))
+        .map((p) => ({ where: p.name, how: p.kind, projectId: p.id }));
+    return [...jobs, ...projects];
 };
