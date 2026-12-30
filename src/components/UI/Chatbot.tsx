@@ -31,7 +31,7 @@ const Chatbot: React.FC = () => {
         {
             id: '1',
             role: 'bot',
-            content: `Hello! I'm Josh's AI assistant, running on an open-source model through Ollama. Ask me about his experience, projects, or tech skills!`,
+            content: `Hello! I'm Josh's AI assistant, running on an open-source model. Ask me about his experience, projects, or tech skills!`,
             timestamp: new Date(),
         },
     ]);

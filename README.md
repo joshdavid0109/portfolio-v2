@@ -7,18 +7,18 @@ React site built with Create React App, hosted on Vercel.
 
 ## Chatbot
 
-The chatbot calls `api/chat.js`, a Vercel function that asks an open-source model through
-[Ollama](https://ollama.com). The key stays on the server. Set these in Vercel under
+The chatbot calls `api/chat.js`, a Vercel function that asks an open-source model hosted by
+[Groq](https://groq.com). The key stays on the server. Set it in Vercel under
 Settings → Environment Variables, then redeploy:
 
-| Variable          | Needed | What it is                                                                       |
-| ----------------- | ------ | -------------------------------------------------------------------------------- |
-| `OLLAMA_API_KEY`  | Yes    | A key from https://ollama.com/settings/keys                                      |
-| `OLLAMA_MODEL`    | No     | Model name, default `gpt-oss:20b`                                                |
-| `OLLAMA_BASE_URL` | No     | Your own Ollama server instead of `https://ollama.com` (it must be on the internet) |
+| Variable       | Needed | What it is                                 |
+| -------------- | ------ | ------------------------------------------ |
+| `GROQ_API_KEY` | Yes    | A key from https://console.groq.com/keys   |
+| `GROQ_MODEL`   | No     | Model name, default `openai/gpt-oss-20b`   |
 
-Without a key the chatbot gives short built-in answers. `npm start` doesn't run the function, so
-it does the same there; use `npx vercel dev` to try the real one locally.
+Without a key, or once Groq's free limit is used up, the chatbot gives short built-in answers.
+`npm start` doesn't run the function, so it does the same there; use `npx vercel dev` to try the
+real one locally.
 
 ---
 

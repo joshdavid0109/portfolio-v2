@@ -1,13 +1,13 @@
 /**
- * POST /api/chat: the portfolio chatbot, answered by an open-source model through Ollama.
+ * POST /api/chat: the portfolio chatbot, answered by an open-source model hosted by Groq.
  *
  * Runs as a Vercel function so the API key stays on the server. Environment variables:
- *   OLLAMA_API_KEY   key from https://ollama.com/settings/keys (needed for Ollama's hosted models)
- *   OLLAMA_MODEL     optional, default gpt-oss:20b
- *   OLLAMA_BASE_URL  optional, default https://ollama.com; set it to use your own Ollama server
+ *   GROQ_API_KEY  key from https://console.groq.com/keys
+ *   GROQ_MODEL    optional, default openai/gpt-oss-20b
  */
 const profile = require('../src/data/profile.json');
 
+const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
 const MAX_MESSAGE_CHARS = 500;
 const MAX_HISTORY = 6;
 const MAX_PER_MINUTE = 10;
@@ -51,7 +51,7 @@ function readMessages(body) {
     const valid = list.every((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string');
     const last = list[list.length - 1];
     if (!valid || !last || last.role !== 'user' || !last.content.trim() || last.content.length > MAX_MESSAGE_CHARS) return null;
-    return list.map(({ role, content }) => ({ role, content: content.slice(0, 1500) }));
+    return list.map(({ role, content }) => ({ role, content: content.slice(0, 1000) }));
 }
 
 function sameSite(req) {
@@ -80,36 +80,39 @@ module.exports = async function handler(req, res) {
     }
     if (!messages) return res.status(400).json({ error: 'invalid_message' });
 
-    const apiKey = (process.env.OLLAMA_API_KEY || '').trim();
-    const baseUrl = (process.env.OLLAMA_BASE_URL || 'https://ollama.com').trim().replace(/\/+$/, '');
-    if (!apiKey && !process.env.OLLAMA_BASE_URL) return res.status(503).json({ error: 'not_configured' });
+    const apiKey = (process.env.GROQ_API_KEY || '').trim();
+    if (!apiKey) return res.status(503).json({ error: 'not_configured' });
 
     const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
     if (rateLimited(ip)) return res.status(429).json({ error: 'rate_limited' });
 
+    const model = (process.env.GROQ_MODEL || 'openai/gpt-oss-20b').trim();
     try {
-        const response = await fetch(`${baseUrl}/api/chat`, {
+        const response = await fetch(GROQ_URL, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json', ...(apiKey && { Authorization: `Bearer ${apiKey}` }) },
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
             body: JSON.stringify({
-                model: (process.env.OLLAMA_MODEL || 'gpt-oss:20b').trim(),
+                model,
                 messages: [{ role: 'system', content: systemPrompt() }, ...messages],
-                stream: false,
-                // Room for the model's hidden reasoning as well as the answer.
-                options: { temperature: 0.3, num_predict: 1000 },
+                temperature: 0.3,
+                // Covers the model's hidden reasoning as well as the answer, and counts toward the free limits.
+                max_completion_tokens: 700,
+                ...(model.startsWith('openai/gpt-oss') && { reasoning_effort: 'low', include_reasoning: false }),
             }),
             signal: AbortSignal.timeout(TIMEOUT_MS),
         });
         if (!response.ok) {
-            console.error('Ollama returned', response.status, (await response.text()).slice(0, 300));
+            // Includes 429, when the free limit is used up: the site then gives its built-in answers.
+            console.error('Groq returned', response.status, (await response.text()).slice(0, 300));
             return res.status(502).json({ error: 'model_unavailable' });
         }
         const data = await response.json();
-        const reply = data && data.message && typeof data.message.content === 'string' ? data.message.content.trim() : '';
+        const content = data?.choices?.[0]?.message?.content;
+        const reply = typeof content === 'string' ? content.trim() : '';
         if (!reply) return res.status(502).json({ error: 'empty_reply' });
         return res.status(200).json({ reply });
     } catch (error) {
-        console.error('Ollama request failed', error && error.name);
+        console.error('Groq request failed', error && error.name);
         return res.status(502).json({ error: 'model_unavailable' });
     }
 };
