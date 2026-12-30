@@ -7,6 +7,9 @@ React site built with Create React App, hosted on Vercel.
 
 ## Chatbot
 
+**Off for now.** To turn it back on, render `<Chatbot />` (`src/components/UI/Chatbot.tsx`) at the
+end of `src/App.tsx` and set the key below.
+
 The chatbot calls `api/chat.js`, a Vercel function that asks an open-source model hosted by
 [Groq](https://groq.com). The key stays on the server. Set it in Vercel under
 Settings → Environment Variables, then redeploy:

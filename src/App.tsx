@@ -10,9 +10,6 @@ import Projects from './components/Sections/Projects';
 import Skills from './components/Sections/Skills';
 import Contact from './components/Sections/Contact';
 
-// UI Components
-import Chatbot from './components/UI/Chatbot';
-
 const App: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [activeSection, setActiveSection] = useState<string>('home');
@@ -221,9 +218,6 @@ const App: React.FC = () => {
           © 2026 {portfolioData.name.toUpperCase()} | END_OF_TRANSMISSION
         </p>
       </footer>
-
-      {/* Persistent UI Components */}
-      <Chatbot />
     </div>
   );
 };
