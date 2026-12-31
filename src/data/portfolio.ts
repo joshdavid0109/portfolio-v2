@@ -34,7 +34,7 @@ const extras: Record<string, { name: string; kind: string; forClients: string; n
         name: 'Veteran Nexus',
         kind: 'AI case management for a US client',
         forClients: 'Turns questionnaires and records into a first draft of a statement, with sources cited so staff can check every fact. Social Security numbers are hidden automatically.',
-        note: 'Screenshots show fictional data.',
+        note: 'Screenshots use sample data, with the text blurred for privacy.',
         phone: 'phone-vn',
         images: ['dashboard', 'studio', 'review', 'questions-dialog', 'profile', 'answers', 'documents', 'redacted', 'template', 'builder', 'mobile', 'report', 'users', 'activity', 'signin'].map((n) => `vn-${n}`),
     },
