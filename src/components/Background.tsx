@@ -6,7 +6,7 @@ const Background: React.FC<{ mode: Mode }> = ({ mode }) => (
     <section className="wrap" id="about">
         <h2>About me</h2>
         <p className="about">
-            I live in Baguio City, in the mountains of the northern Philippines. I studied computer science, worked as a business analyst for AI automation, and now build software full time for a company in Australia. On the side I&rsquo;ve built websites, apps and AI tools, including one for a client in the US.
+            I am a full-stack developer based in Baguio City, Philippines, and a magna cum laude graduate in Computer Science. I previously worked as an AI automation business analyst, translating business needs into software requirements, and I am now a full-time software engineer for a company in Australia. I have also built websites, mobile applications and AI tools, including a case management platform for a client in the United States.
         </p>
         <div className="history" key={mode}>
             {profile.experience.map((job, i) => (
