@@ -59,6 +59,18 @@ export interface Idea {
     palette: number;
 }
 
+/** Names wrap, so this only stops someone pasting a whole paragraph. */
+export const longestName = 80;
+
+const longestWord = (name: string) => Math.max(...name.split(/\s+/).map((word) => word.length));
+
+/** What the stylesheet needs to size a business name. Past 24 letters, a single word breaks instead of shrinking. */
+export const nameSize = (name: string): Record<string, number> => ({
+    '--letters': name.length,
+    '--longest': Math.min(Math.max(longestWord(name), 6), 24),
+    '--shrink': Math.min(1, Math.sqrt(30 / Math.max(name.length, 1))),
+});
+
 export const firstIdea: Idea = { name: '', business: 'food', features: ['book'], palette: 0 };
 
 /** Examples that play in the preview until the visitor touches it. Names are made up. */

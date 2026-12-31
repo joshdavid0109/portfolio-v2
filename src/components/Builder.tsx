@@ -1,5 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { businesses, FeatureId, features, Idea, ideaEmail, palettes } from '../data/builder';
+import { businesses, FeatureId, features, Idea, ideaEmail, longestName, nameSize, palettes } from '../data/builder';
 import { profile, projectName } from '../data/portfolio';
 import MiniSite from './MiniSite';
 
@@ -59,22 +59,28 @@ const Builder: React.FC<Props> = ({ idea, playing, onPlay, onChange: change, onO
 
     return (
         <section className="hero" id="top"><div className="wrap">
-            <h1 className="headline" style={{ '--length': Math.max(idea.name.length, 13) } as React.CSSProperties}>
+            <h1 className="headline" style={nameSize(idea.name) as React.CSSProperties}>
                 Let&rsquo;s build<br />
                 <span className={`name-field ${idea.name ? '' : 'empty'} ${playing ? 'playing' : ''}`}>
-                    <span key={fontLoads} className="name-width" aria-hidden="true">{idea.name || 'your business'}</span>
-                    <input
+                    {/* This is the name people see. The box under it only catches the typing, so the name can wrap and is never cut. */}
+                    <span key={fontLoads} className="name-text" aria-hidden="true">{idea.name || 'your business'}</span>
+                    <textarea
                         id="business-name"
                         aria-label="Your business name"
                         placeholder="your business"
                         value={idea.name}
-                        size={1}
-                        maxLength={24}
+                        rows={1}
+                        maxLength={longestName}
+                        enterKeyHint="done"
                         autoComplete="organization"
                         spellCheck={false}
                         onFocus={() => { if (playing) change({ ...idea, name: '' }); }}
-                        onChange={(e) => onChange({ ...idea, name: e.target.value })}
-                        onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
+                        onChange={(e) => onChange({ ...idea, name: e.target.value.replace(/[\r\n]+/g, ' ') })}
+                        onKeyDown={(e) => {
+                            if (e.key !== 'Enter') return;
+                            e.preventDefault();
+                            e.currentTarget.blur();
+                        }}
                     />
                 </span>{' '}
                 <span className="rest">a&nbsp;website.</span>

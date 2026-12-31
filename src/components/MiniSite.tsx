@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Lock, Pause, Play, Plus, ShoppingBag } from 'lucide-react';
-import { Business, FeatureId, Idea } from '../data/builder';
+import { Business, FeatureId, Idea, nameSize } from '../data/builder';
 import Scene from './Scene';
 
 const domain = (name: string) => `${name.normalize('NFD').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]/g, '') || 'yourbusiness'}.com`;
@@ -20,7 +20,6 @@ const MiniSite: React.FC<{ idea: Idea; business: Business; playing: boolean; onP
     const days = nextDays();
     const has = (id: FeatureId) => idea.features.includes(id);
     const name = idea.name.trim() || 'Your Business';
-    const longest = Math.max(...name.split(/\s+/).map((word) => word.length), 6);
     const chosen = days[day];
 
     useEffect(() => {
@@ -28,10 +27,21 @@ const MiniSite: React.FC<{ idea: Idea; business: Business; playing: boolean; onP
         setPaid(false);
     }, [business.id]);
 
+    // On small screens it sits in the picture, on larger ones it leans out of the window.
+    const phone = has('app') && (
+        <div className="phone" aria-hidden="true">
+            <div>
+                <Scene business={business.id} />
+                <p style={nameSize(name) as React.CSSProperties}>{name}</p>
+                <span>{has('book') ? business.bookAction : business.action}</span>
+            </div>
+        </div>
+    );
+
     return (
         <div className="preview" role="group" aria-label={`Preview of a website for ${name}`}>
             <div className="window">
-                <div className="address"><Lock size={11} aria-hidden="true" />{domain(name)}
+                <div className="address"><Lock size={11} aria-hidden="true" /><span>{domain(name)}</span>
                     <button onClick={() => onPlay(!playing)} aria-label={playing ? 'Pause the examples' : 'Play some examples'}>{playing ? <Pause size={15} /> : <Play size={15} />}</button>
                 </div>
                 <div className="mini-hero">
@@ -41,7 +51,7 @@ const MiniSite: React.FC<{ idea: Idea; business: Business; playing: boolean; onP
                             {has('sell') && <span className="bag"><ShoppingBag size={14} aria-hidden="true" /> {bag}</span>}
                         </div>
                         <div>
-                            <p className="mini-name" style={{ '--longest': longest } as React.CSSProperties}>{name}</p>
+                            <p className="mini-name" style={nameSize(name) as React.CSSProperties}>{name}</p>
                             <p className={`mini-line ${has('edit') ? 'editing' : ''}`}>{business.line}</p>
                             <span className="mini-action">{has('book') ? business.bookAction : business.action}</span>
                         </div>
@@ -55,6 +65,7 @@ const MiniSite: React.FC<{ idea: Idea; business: Business; playing: boolean; onP
                             </div>
                         )}
                     </div>
+                    {phone}
                 </div>
 
                 {(has('book') || has('sell') || has('pay')) && (
@@ -94,15 +105,7 @@ const MiniSite: React.FC<{ idea: Idea; business: Business; playing: boolean; onP
                 )}
             </div>
 
-            {has('app') && (
-                <div className="phone" aria-hidden="true">
-                    <div>
-                        <Scene business={business.id} />
-                        <p style={{ '--longest': longest } as React.CSSProperties}>{name}</p>
-                        <span>{has('book') ? business.bookAction : business.action}</span>
-                    </div>
-                </div>
-            )}
+            {phone}
         </div>
     );
 };
